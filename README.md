@@ -74,6 +74,7 @@ npm run preview      # serve the production build
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, data model, data flow, visualisation, security, testing |
 | [docs/CALCULATION-RULES.md](docs/CALCULATION-RULES.md) | Exact CIDR / Standard / AWS rules and the calculation risk register |
 | [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md) | Phases 1–6, status and evidence, backlog |
+| [docs/STATES.md](docs/STATES.md) | Named snapshots of the app (git tags), starting with State 1 |
 
 ## Architecture
 
