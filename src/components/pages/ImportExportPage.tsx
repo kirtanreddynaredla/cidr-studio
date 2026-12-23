@@ -58,9 +58,9 @@ export function ImportExportPage() {
   }
 
   return (
-    <div tabIndex={0} role="region" aria-label="Import and export" className="mx-auto grid w-full max-w-6xl gap-4 overflow-auto p-4 outline-none lg:grid-cols-2" data-testid="io-page">
+    <div tabIndex={0} role="region" aria-label="Export & Import" className="mx-auto grid w-full max-w-6xl gap-4 overflow-auto p-4 outline-none lg:grid-cols-2" data-testid="io-page">
       <div className="lg:col-span-2">
-        <h1 className="text-xl font-semibold">Import / Export</h1>
+        <h1 className="text-xl font-semibold">Export & Import</h1>
         <p className="text-sm text-muted-foreground">Working on <b>{design.name}</b> ({design.mode === 'aws' ? 'AWS' : 'Standard'}). Everything happens in your browser; nothing is uploaded.</p>
       </div>
 

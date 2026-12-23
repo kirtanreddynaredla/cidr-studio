@@ -44,7 +44,7 @@ Availability Zone. Both appear in the table, tree, map tooltip, CSV (`Name`, `Cu
 `Name` tag (custom name when set; the generated name is kept as a `PlanName` tag). Splitting a subnet does not copy
 its custom name to the children. A custom name used twice raises a warning.
 
-Import / Export can download the finished design as **SVG** (vector), **PNG** or **PDF**: a diagram with the VPC and
+Export & Import can download the finished design as **SVG** (vector), **PNG** or **PDF**: a diagram with the VPC and
 its CIDR blocks, an address-space strip, and subnets grouped into Availability Zone lanes (custom name, generated
 name, CIDR, assignable IPs, declared routing, problems). PNG and PDF are rasterised locally on a canvas (up to 2×;
 very large designs are refused with a hint to use SVG), so PDF text is not selectable.

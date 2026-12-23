@@ -29,7 +29,7 @@ export function TopBar() {
     { id: 'standard', label: 'Standard Mode', icon: Network, go: () => { setMode('standard'); setPage('workbench') } },
     { id: 'aws', label: 'AWS Mode', icon: Cloud, go: () => { setMode('aws'); setPage('workbench') } },
     { id: 'analysis', label: 'Network Analysis', icon: BarChart3, go: () => setPage('analysis') },
-    { id: 'io', label: 'Import / Export', icon: FileUp, go: () => setPage('io') },
+    { id: 'io', label: 'Export & Import', icon: FileUp, go: () => setPage('io') },
   ] as const
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-card px-3 py-2 print:hidden">
