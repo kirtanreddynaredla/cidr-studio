@@ -35,7 +35,7 @@ export async function buildPdf(img: PdfImage, opts: { pageWidthPt: number; pageH
   const h = Math.round(opts.pageHeightPt * 100) / 100
   const data = await deflate(img.rgb)
   const content = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`
-  const info = `<< /Title ${pdfTextString(opts.title)} /Producer ${pdfTextString('Visual Subnet Planner')} /CreationDate (${pdfDate(opts.now ?? new Date())}) >>`
+  const info = `<< /Title ${pdfTextString(opts.title)} /Producer ${pdfTextString('CIDR Studio')} /CreationDate (${pdfDate(opts.now ?? new Date())}) >>`
 
   const chunks: Uint8Array[] = []
   const offsets: number[] = []

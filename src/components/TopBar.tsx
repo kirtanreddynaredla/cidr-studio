@@ -36,7 +36,7 @@ export function TopBar() {
       <div className="flex items-center gap-2">
         <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Waypoints className="size-5" /></span>
         <div className="leading-tight">
-          <div className="text-sm font-semibold">Visual Subnet Planner</div>
+          <div className="text-sm font-semibold">CIDR Studio</div>
           <div className="max-w-48 truncate text-[11px] text-muted-foreground" title={name}>{name}</div>
         </div>
       </div>

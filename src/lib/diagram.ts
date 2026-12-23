@@ -272,7 +272,7 @@ export function buildDiagram(ev: Evaluation, opts: DiagramOptions = {}): Diagram
   body.push(`<text x="${MARGIN}" y="${y}" font-size="12" fill="${errors ? C.error : warnings ? C.warn : C.muted}" font-weight="${errors || warnings ? 700 : 400}">${xml(fit(val, inner, 12, errors || warnings ? 'bold' : 'sans'))}</text>`)
   y += 18
   const date = (opts.now ?? new Date()).toISOString().slice(0, 10)
-  body.push(`<text x="${MARGIN}" y="${y}" font-size="10.5" fill="${C.muted}">${xml(`Generated ${date} by Visual Subnet Planner. Calculated locally in the browser.`)}</text>`)
+  body.push(`<text x="${MARGIN}" y="${y}" font-size="10.5" fill="${C.muted}">${xml(`Generated ${date} by CIDR Studio. Calculated locally in the browser.`)}</text>`)
   const height = y + MARGIN
 
   const svg =

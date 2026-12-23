@@ -1,6 +1,6 @@
 # CLAUDE.md: permanent development instructions
 
-Visual Subnet Planner: a **client-side only** IPv4 subnet / AWS VPC planning tool (React + TypeScript + Vite +
+CIDR Studio: a **client-side only** IPv4 subnet / AWS VPC planning tool (React + TypeScript + Vite +
 Tailwind v4 + shadcn/ui + Zustand + ip-num + ExcelJS). Read `docs/ARCHITECTURE.md` and `docs/CALCULATION-RULES.md`
 before changing anything under `src/engine/`.
 

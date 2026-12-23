@@ -1,4 +1,4 @@
-# Visual Subnet Planner
+# CIDR Studio
 
 A client-side network planning tool. Enter an IPv4 parent CIDR, split it visually into subnets, allocate
 unequal VLSM blocks, find the free CIDR ranges that remain, check an AWS VPC design against AWS's rules, and

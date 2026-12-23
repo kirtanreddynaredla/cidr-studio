@@ -40,7 +40,7 @@ export async function buildWorkbook(input: Evaluation | import('./model').Design
   const aws = design.mode === 'aws'
   const ExcelJS = (await import('exceljs')).default
   const wb = new ExcelJS.Workbook()
-  wb.creator = 'Visual Subnet Planner'
+  wb.creator = 'CIDR Studio'
   wb.created = opts.now ?? new Date()
   wb.title = opts.projectName ?? design.name
 
@@ -49,7 +49,7 @@ export async function buildWorkbook(input: Evaluation | import('./model').Design
   ws1.columns = [{ width: 34 }, { width: 44 }]
   ws1.mergeCells('A1:B1')
   const title = ws1.getCell('A1')
-  title.value = 'Visual Subnet Planner: Network Summary'
+  title.value = 'CIDR Studio: Network Summary'
   title.font = { bold: true, size: 16, color: { argb: 'FFFFFFFF' } }
   title.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } }
   title.alignment = { vertical: 'middle' }
