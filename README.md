@@ -52,6 +52,15 @@ npm run preview      # serve the production build
 > “Cannot read properties of undefined (reading 'config')”. `scripts/vitest.mjs` launches Vitest from the
 > canonical path.
 
+## Documentation
+
+| File | Contents |
+| --- | --- |
+| [CLAUDE.md](CLAUDE.md) | Permanent development rules: non-negotiables, commands, definition of done |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, data model, data flow, visualisation, security, testing |
+| [docs/CALCULATION-RULES.md](docs/CALCULATION-RULES.md) | Exact CIDR / Standard / AWS rules and the calculation risk register |
+| [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md) | Phases 1–6, status and evidence, backlog |
+
 ## Architecture
 
 ```
