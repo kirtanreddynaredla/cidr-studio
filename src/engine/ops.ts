@@ -43,15 +43,27 @@ export function parsedAllocations(design: Design): { alloc: Allocation; cidr: Ci
   return out
 }
 
-export function generateName(design: Design, cidr: Cidr, taken: ReadonlySet<string> = new Set()): string {
-  const used = new Set([...design.allocations.map((a) => a.name.toLowerCase()), ...taken])
-  let n = design.allocations.length + 1
-  for (let guard = 0; guard < 100000; guard++, n++) {
-    const name = design.namingPattern
-      .replaceAll('{n}', String(n))
-      .replaceAll('{cidr}', cidrToString(cidr))
-      .replaceAll('{prefix}', `/${cidr.prefix}`)
-    if (!used.has(name.toLowerCase())) return name
+const formatName = (design: Design, cidr: Cidr, n: number) =>
+  design.namingPattern.replaceAll('{n}', String(n)).replaceAll('{cidr}', cidrToString(cidr)).replaceAll('{prefix}', `/${cidr.prefix}`)
+
+/** Running sequence for a batch of generated names, so a batch of n names costs O(n) rather than O(n²). */
+export interface NameSequence {
+  used: Set<string>
+  next: number
+}
+
+export function nameSequence(design: Design): NameSequence {
+  return { used: new Set(design.allocations.map((a) => a.name.toLowerCase())), next: design.allocations.length + 1 }
+}
+
+/** Generate a unique name from the naming pattern. Pass a shared sequence when generating many names in a row. */
+export function generateName(design: Design, cidr: Cidr, seq: NameSequence = nameSequence(design)): string {
+  for (let guard = 0; guard < 1_000_000; guard++) {
+    const name = formatName(design, cidr, seq.next++)
+    if (!seq.used.has(name.toLowerCase())) {
+      seq.used.add(name.toLowerCase())
+      return name
+    }
   }
   return `Subnet-${newId()}`
 }
@@ -134,10 +146,9 @@ export function splitBlock(design: Design, block: Cidr, newPrefix: number): OpRe
   }
   const children = splitCidr(block, newPrefix)
   const base = exact?.alloc
-  const taken = new Set<string>()
+  const seq = nameSequence(design)
   const created: Allocation[] = children.map((c, i) => {
-    const name = base?.name ? `${base.name}-${i + 1}` : generateName({ ...design, allocations: design.allocations }, c, taken)
-    taken.add(name.toLowerCase())
+    const name = base?.name ? `${base.name}-${i + 1}` : generateName(design, c, seq)
     return blankAllocation({
       ...(base ? { ...base, id: undefined } : {}),
       id: newId(),

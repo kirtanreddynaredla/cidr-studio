@@ -196,3 +196,15 @@ describe('Excel export', () => {
     expect(exportFileName('   ', 'csv')).toBe('subnet-plan.csv')
   })
 })
+
+describe('ids', () => {
+  it('sanitised designs without ids (share links) get unique ids', () => {
+    const r = sanitizeDesign({ mode: 'standard', parents: ['10.0.0.0/8'], allocations: [{ cidr: '10.0.0.0/24' }, { cidr: '10.0.1.0/24' }, { cidr: '10.0.2.0/24', id: 'x' }, { cidr: '10.0.3.0/24', id: 'x' }] })
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      const ids = r.design.allocations.map((a) => a.id)
+      expect(ids.every(Boolean)).toBe(true)
+      expect(new Set(ids).size).toBe(4)
+    }
+  })
+})

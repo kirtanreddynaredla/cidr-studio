@@ -1,7 +1,11 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({ className, bare, ...props }: React.ComponentProps<"table"> & { bare?: boolean }) {
+  // `bare` omits the horizontal-scroll wrapper so a parent scroll container (virtual list, sticky header) can own scrolling.
+  if (bare) {
+    return <table data-slot="table" className={cn("w-full caption-bottom text-sm", className)} {...props} />
+  }
   return (
     <div
       data-slot="table-container"

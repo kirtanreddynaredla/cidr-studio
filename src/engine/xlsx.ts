@@ -237,7 +237,4 @@ export async function buildXlsx(input: Evaluation | import('./model').Design, op
   return new Uint8Array(await wb.xlsx.writeBuffer())
 }
 
-export function exportFileName(name: string, ext: string): string {
-  const base = name.trim().replaceAll(/[^A-Za-z0-9._-]+/g, '-').replaceAll(/^-+|-+$/g, '') || 'subnet-plan'
-  return `${base}.${ext}`
-}
+export { exportFileName } from './io'

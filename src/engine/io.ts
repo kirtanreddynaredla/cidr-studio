@@ -262,3 +262,8 @@ export async function decodeShare(payload: string) {
 
 export const SHARE_URL_WARNING_LENGTH = 6000
 
+
+export function exportFileName(name: string, ext: string): string {
+  const base = name.trim().replaceAll(/[^A-Za-z0-9._-]+/g, '-').replaceAll(/^-+|-+$/g, '') || 'subnet-plan'
+  return `${base}.${ext}`
+}

@@ -63,7 +63,7 @@ export function newId(): string {
 }
 
 export function blankAllocation(partial: Partial<Allocation> & { cidr: string }): Allocation {
-  return {
+  const alloc: Allocation = {
     id: newId(),
     name: '',
     purpose: '',
@@ -78,6 +78,9 @@ export function blankAllocation(partial: Partial<Allocation> & { cidr: string })
     hostsInUse: null,
     ...partial,
   }
+  // `partial.id` may be present-but-undefined (e.g. spread from sanitised input); always end up with a real id.
+  if (!alloc.id) alloc.id = newId()
+  return alloc
 }
 
 export function emptyDesign(mode: Mode): Design {
