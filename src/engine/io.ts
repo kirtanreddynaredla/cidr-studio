@@ -31,6 +31,7 @@ function sanitizeAllocation(raw: unknown): Allocation | null {
   return blankAllocation({
     id: str(r.id, 64) || undefined,
     name: str(r.name, 200),
+    customName: str(r.customName, 200),
     cidr: str(r.cidr, 64).trim(),
     purpose: str(r.purpose, 200),
     environment: (ENVIRONMENTS as readonly string[]).includes(env) ? (env as Environment) : 'Other',
@@ -90,7 +91,7 @@ export function parseDesignJson(text: string) {
 
 // ------------------------------------------------------------------------- CSV ----
 
-export const CSV_HEADERS = ['Name', 'CIDR', 'Purpose', 'Environment', 'AZ', 'Description', 'Owner', 'Tags', 'Notes', 'Color', 'Routing', 'HostsInUse'] as const
+export const CSV_HEADERS = ['Name', 'CIDR', 'CustomName', 'Purpose', 'Environment', 'AZ', 'Description', 'Owner', 'Tags', 'Notes', 'Color', 'Routing', 'HostsInUse'] as const
 
 const FORMULA_START = /^[=+\-@\t\r]/
 const csvCell = (v: string, guardFormula: boolean): string => {
@@ -101,7 +102,7 @@ const csvCell = (v: string, guardFormula: boolean): string => {
 
 export function designToCsv(design: Design): string {
   const rows = design.allocations.map((a) =>
-    [a.name, a.cidr, a.purpose, a.environment, a.az, a.description, a.owner, a.tags.join(';'), a.notes, a.color, a.routing, a.hostsInUse === null ? '' : String(a.hostsInUse)].map((v, i) => csvCell(v, i !== 1)),
+    [a.name, a.cidr, a.customName, a.purpose, a.environment, a.az, a.description, a.owner, a.tags.join(';'), a.notes, a.color, a.routing, a.hostsInUse === null ? '' : String(a.hostsInUse)].map((v, i) => csvCell(v, i !== 1)),
   )
   return [CSV_HEADERS.join(','), ...rows.map((r) => r.join(','))].join('\r\n') + '\r\n'
 }
@@ -188,6 +189,7 @@ export function previewCsvImport(text: string, design: Design, mode: 'append' | 
     const alloc = blankAllocation({
       cidr,
       name: unguard(get(r, 'name')),
+      customName: unguard(get(r, 'customname')),
       purpose: unguard(get(r, 'purpose')),
       environment: (envOk as Environment) ?? 'Other',
       az: get(r, 'az'),

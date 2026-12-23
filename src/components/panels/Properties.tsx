@@ -66,7 +66,8 @@ export function Properties() {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{alloc ? 'Subnet' : freeBlock ? 'Free block' : 'Network level'}</div>
-            <h2 className="truncate text-base font-semibold" data-testid="prop-title">{alloc ? alloc.alloc.name || 'Unnamed subnet' : cidrToString(sel)}</h2>
+            <h2 className="truncate text-base font-semibold" data-testid="prop-title">{alloc ? alloc.alloc.customName.trim() || alloc.alloc.name || 'Unnamed subnet' : cidrToString(sel)}</h2>
+            {alloc?.alloc.customName.trim() && alloc.alloc.name ? <div className="truncate text-xs text-muted-foreground" data-testid="prop-generated-name">Generated name: <Mono>{alloc.alloc.name}</Mono></div> : null}
             <Mono className="text-sm">{cidrToString(sel)}</Mono>
           </div>
           {alloc ? (
@@ -174,7 +175,8 @@ function Editor({ a, aws }: { a: Allocation; aws: boolean }) {
   return (
     <div className="space-y-2.5" data-testid="editor">
       <SectionTitle>Subnet details</SectionTitle>
-      <Field label="Name"><CommitInput aria-label="Subnet name" data-testid="field-name" value={a.name} onCommit={(v) => commit({ name: v.trim() })} /></Field>
+      <Field label="Name" hint="Generated identifier (splitting a subnet appends -1, -2, …). Edit it if you wish."><CommitInput aria-label="Subnet name" data-testid="field-name" value={a.name} onCommit={(v) => commit({ name: v.trim() })} /></Field>
+      <Field label="Custom name (optional)" hint="Your own name, e.g. dev-web-01. Shown next to the generated name on the map, in tables and in every export."><CommitInput aria-label="Custom name" data-testid="field-custom-name" value={a.customName} placeholder="e.g. dev-web-01" onCommit={(v) => commit({ customName: v.trim() })} /></Field>
       <Field label="CIDR" hint="Must stay aligned, inside the parent and not overlap another subnet."><CommitInput aria-label="Subnet CIDR" data-testid="field-cidr" mono value={a.cidr} onCommit={(v) => { const p = parseCidr(v); return commit({ cidr: p.ok ? cidrToString(p.value) : v }) }} /></Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label={aws ? 'Subnet type' : 'Purpose'}>

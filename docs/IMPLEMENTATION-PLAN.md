@@ -52,7 +52,14 @@ shortcuts, light/dark themes, responsive layout (390 / 1024 / 1440 checked), pri
 | Open generated workbooks in desktop Excel | ⬜ manual check outstanding |
 | Real AWS cross-check of association rules against the console | ⬜ outstanding |
 
+## Post-release additions
+
+- Optional per-subnet custom name beside the generated name (UI, CSV, JSON, Excel, Terraform) ✅
+- Design diagram download: SVG / PNG / PDF ✅ (PDF is a raster image; vector PDF is a backlog item)
+
 ## Backlog / ideas
+
+- Vector PDF (selectable text).
 
 - Virtualise the free-range table.
 - Configurable AWS CIDR-block quota (up to 50).

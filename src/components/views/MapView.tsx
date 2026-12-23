@@ -212,7 +212,7 @@ export function MapView() {
 function matches(m: MapNode, byId: Map<string, Evaluation['allocations'][number]>, q: string): boolean {
   if (m.node.kind === 'divided') return true
   const a = m.node.allocId ? byId.get(m.node.allocId) : undefined
-  const hay = a ? `${a.alloc.name} ${a.alloc.cidr} ${a.alloc.purpose} ${a.alloc.az} ${a.alloc.tags.join(' ')}` : m.node.key
+  const hay = a ? `${a.alloc.name} ${a.alloc.customName} ${a.alloc.cidr} ${a.alloc.purpose} ${a.alloc.az} ${a.alloc.tags.join(' ')}` : m.node.key
   return hay.toLowerCase().includes(q)
 }
 
@@ -239,11 +239,11 @@ function MapBlock({ m, x, y, w, alloc, selected, ancestor, dim, aws, onSelect, o
   const color = alloc ? allocColor(alloc.alloc) : ''
   const showText = w > 44
   const chars = Math.max(0, Math.floor((w - 10) / 6.4))
-  const label = alloc ? `${alloc.alloc.name || 'unnamed'} · ${node.key}` : node.key
+  const label = alloc ? `${alloc.alloc.customName.trim() || alloc.alloc.name || 'unnamed'} · ${node.key}` : node.key
   const text = label.length > chars ? (chars > 4 ? `${label.slice(0, chars - 1)}…` : '') : label
   const title =
     node.kind === 'allocation'
-      ? `${alloc?.alloc.name || 'Unnamed'}\n${node.key}\n${fmtInt(size)} addresses${alloc?.alloc.purpose ? `\nPurpose: ${alloc.alloc.purpose}` : ''}${alloc?.alloc.az ? `\nAZ: ${alloc.alloc.az}` : ''}${bad ? `\n⚠ ${alloc?.issues[0]?.message ?? alloc?.status}` : ''}`
+      ? `${alloc?.alloc.customName.trim() ? `${alloc.alloc.customName} (${alloc.alloc.name})` : alloc?.alloc.name || 'Unnamed'}\n${node.key}\n${fmtInt(size)} addresses${alloc?.alloc.purpose ? `\nPurpose: ${alloc.alloc.purpose}` : ''}${alloc?.alloc.az ? `\nAZ: ${alloc.alloc.az}` : ''}${bad ? `\n⚠ ${alloc?.issues[0]?.message ?? alloc?.status}` : ''}`
       : node.kind === 'free'
         ? `Unallocated ${node.key}\n${fmtInt(size)} addresses`
         : `${node.key}${m.collapsed ? `\n${m.hidden} blocks hidden (click chevron to expand)` : ''}`

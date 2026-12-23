@@ -1,5 +1,5 @@
-import { ClipboardCopy, Download, FileJson, FileSpreadsheet, FileText, Printer, Save, Upload } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ClipboardCopy, Download, FileImage, FileJson, FileSpreadsheet, FileText, Printer, Save, Upload } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import { ShareSection } from '@/components/dialogs/Dialogs'
 import { Mono, SeverityIcon } from '@/components/common'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { applyCsvImport, parseDesignJson, previewCsvImport, type ImportPreview } from '@/engine/io'
 import type { Design } from '@/engine/model'
 import { designToTerraform } from '@/engine/terraform'
+import { buildDiagram } from '@/lib/diagram'
+import { downloadDiagram } from '@/lib/diagramExport'
 import { downloadCsv, downloadExcel, downloadJson, downloadTerraform } from '@/lib/exporters'
 import { copyText } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -35,6 +37,8 @@ export function ImportExportPage() {
   const [preview, setPreview] = useState<ImportPreview | null>(null)
   const [jsonText, setJsonText] = useState('')
   const [jsonResult, setJsonResult] = useState<{ ok: true; design: Design } | { ok: false; error: string } | null>(null)
+  const diagram = useMemo(() => buildDiagram(ev), [ev])
+  const diagramUrl = useMemo(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagram.svg)}`, [diagram])
   const csvFile = useRef<HTMLInputElement>(null)
   const jsonFile = useRef<HTMLInputElement>(null)
 
@@ -65,6 +69,21 @@ export function ImportExportPage() {
         <Button size="lg" onClick={downloadExcel} data-testid="io-download-excel"><Download /> DOWNLOAD EXCEL</Button>
       </Card>
 
+      <Card title={design.mode === 'aws' ? 'Design diagram (SVG / PNG / PDF)' : 'Network diagram (SVG / PNG / PDF)'} icon={FileImage} testid="card-diagram">
+        <p className="text-sm text-muted-foreground">
+          {design.mode === 'aws' ? 'The finished VPC plan, with subnets grouped by Availability Zone.' : 'The finished plan, with subnets grouped by zone / site.'} Each subnet shows its custom name (if set), generated name, CIDR and capacity.
+        </p>
+        <div className="max-h-80 overflow-auto rounded-md border bg-white" tabIndex={0} role="region" aria-label="Diagram preview">
+          <img src={diagramUrl} width={diagram.width} height={diagram.height} alt={`Diagram of ${design.name}: ${diagram.subnetCount} subnets`} className="h-auto w-full" data-testid="diagram-preview" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => downloadDiagram('svg')} data-testid="download-svg"><Download /> SVG (vector)</Button>
+          <Button variant="outline" onClick={() => downloadDiagram('png')} data-testid="download-png"><Download /> PNG</Button>
+          <Button variant="outline" onClick={() => downloadDiagram('pdf')} data-testid="download-pdf"><Download /> PDF</Button>
+        </div>
+        <p className="text-xs text-muted-foreground">SVG is true vector and stays sharp at any size. PNG and PDF are rendered locally at up to 2× resolution; PDF text is part of the image and cannot be selected.</p>
+      </Card>
+
       <Card title="Export CSV / JSON" icon={FileJson}>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={downloadCsv} data-testid="download-csv"><FileText /> Download CSV</Button>
@@ -76,7 +95,7 @@ export function ImportExportPage() {
       </Card>
 
       <Card title="Import CSV" icon={Upload} testid="card-csv">
-        <p className="text-xs text-muted-foreground">Required column: <Mono>CIDR</Mono>. Optional: Name, Purpose, Environment, AZ, Description, Owner, Tags, Notes, Color, Routing, HostsInUse. Every row is validated against the current parent before anything is applied.</p>
+        <p className="text-xs text-muted-foreground">Required column: <Mono>CIDR</Mono>. Optional: Name, CustomName, Purpose, Environment, AZ, Description, Owner, Tags, Notes, Color, Routing, HostsInUse. Every row is validated against the current parent before anything is applied.</p>
         <div className="flex flex-wrap items-center gap-2">
           <input ref={csvFile} type="file" accept=".csv,text/csv" className="hidden" aria-label="CSV file" onChange={async (e) => { const f = e.target.files?.[0]; if (f) runPreview(await readFile(f)); e.target.value = '' }} />
           <Button variant="outline" size="sm" onClick={() => csvFile.current?.click()}><Upload /> Choose CSV file</Button>

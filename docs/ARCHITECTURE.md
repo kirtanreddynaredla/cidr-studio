@@ -44,6 +44,10 @@ Dependency direction is strictly downward. `src/engine` imports nothing from the
 | `xlsx.ts` | Excel workbook (ExcelJS, dynamically imported) |
 | `terraform.ts` | HCL export for AWS designs |
 
+Presentation-layer exporters (`src/lib/`): `diagram.ts` builds the design diagram as an SVG string from an `Evaluation`
+(AZ lanes, no recomputation); `diagramExport.ts` rasterises it on a canvas for PNG/PDF; `pdf.ts` is a dependency-free
+single-page PDF writer (image + Flate).
+
 ## Data model
 
 ```ts
@@ -67,7 +71,8 @@ interface Design {                       // the persisted / exported unit (one p
 
 interface Allocation {
   id: string
-  name: string
+  name: string                           // generated identifier, e.g. subnet-1-1-1 (a split appends -1, -2)
+  customName: string                     // optional human name, e.g. dev-web-01; shown beside `name`, never replaces it
   cidr: string                           // TEXT, so malformed imports can be shown, flagged and fixed
   purpose: string                        // Standard: free text; AWS: subnet type (label only)
   environment: 'Production'|'Development'|'Test'|'DR'|'Management'|'Other'

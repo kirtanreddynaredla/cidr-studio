@@ -154,6 +154,7 @@ export function splitBlock(design: Design, block: Cidr, newPrefix: number): OpRe
       id: newId(),
       cidr: cidrToString(c),
       name,
+      customName: '',
       hostsInUse: null,
     })
   })

@@ -117,23 +117,23 @@ describe('Excel export', () => {
 
     const al = wb.getWorksheet(SHEET_NAMES.allocation)!
     const header = (al.getRow(1).values as string[]).slice(1)
-    expect(header.slice(0, 19)).toEqual(['Subnet Name', 'CIDR', 'Network Address', 'Subnet Mask', 'Wildcard Mask', 'Start IP', 'End IP', 'Broadcast Address', 'Total IP Addresses', 'Conventional Usable IPs', 'AWS Reserved IPs', 'AWS Assignable IPs', 'Purpose', 'Environment', 'Availability Zone', 'Description', 'Owner', 'Tags', 'Notes'])
+    expect(header.slice(0, 20)).toEqual(['Subnet Name', 'Custom Name', 'CIDR', 'Network Address', 'Subnet Mask', 'Wildcard Mask', 'Start IP', 'End IP', 'Broadcast Address', 'Total IP Addresses', 'Conventional Usable IPs', 'AWS Reserved IPs', 'AWS Assignable IPs', 'Purpose', 'Environment', 'Availability Zone', 'Description', 'Owner', 'Tags', 'Notes'])
     expect(al.rowCount).toBe(4)
     const r2 = al.getRow(2)
-    expect(r2.getCell('B').value).toBe('10.0.0.0/24')
-    expect(r2.getCell('D').value).toBe('255.255.255.0')
-    expect(r2.getCell('E').value).toBe('0.0.0.255')
-    expect(r2.getCell('H').value).toBe('10.0.0.255')
-    expect(r2.getCell('I').value).toBe(256)
-    expect(r2.getCell('J').value).toBe(254)
-    expect(r2.getCell('L').value).toBe('N/A')
-    expect(r2.getCell('R').value).toBe('a, b')
+    expect(r2.getCell('C').value).toBe('10.0.0.0/24')
+    expect(r2.getCell('E').value).toBe('255.255.255.0')
+    expect(r2.getCell('F').value).toBe('0.0.0.255')
+    expect(r2.getCell('I').value).toBe('10.0.0.255')
+    expect(r2.getCell('J').value).toBe(256)
+    expect(r2.getCell('K').value).toBe(254)
+    expect(r2.getCell('M').value).toBe('N/A')
+    expect(r2.getCell('S').value).toBe('a, b')
     expect(r2.getCell('A').value).toBe('Web, "public"')
     expect(al.getRow(3).getCell('A').value).toBe('=cmd|calc') // stored as text, never evaluated
     expect(al.getRow(3).getCell('A').type).toBe(ExcelJS.ValueType.String)
     expect(al.views[0]).toMatchObject({ state: 'frozen', ySplit: 1 })
     expect(al.autoFilter).toBeTruthy()
-    expect(al.getCell('I2').numFmt).toBe('#,##0')
+    expect(al.getCell('J2').numFmt).toBe('#,##0')
 
     const fr = wb.getWorksheet(SHEET_NAMES.free)!
     expect(fr.rowCount).toBe(1 + ev.free.length)
@@ -150,12 +150,12 @@ describe('Excel export', () => {
     const d = design('10.0.0.0/16', ['10.0.1.0/24', '10.0.2.0/28'], 'aws')
     const wb = await load(await buildXlsx(d))
     const al = wb.getWorksheet(SHEET_NAMES.allocation)!
-    expect(al.getRow(2).getCell('K').value).toBe(5)
-    expect(al.getRow(2).getCell('L').value).toBe(251)
-    expect(al.getRow(3).getCell('L').value).toBe(11)
+    expect(al.getRow(2).getCell('L').value).toBe(5)
+    expect(al.getRow(2).getCell('M').value).toBe(251)
+    expect(al.getRow(3).getCell('M').value).toBe(11)
     const res = wb.getWorksheet(SHEET_NAMES.aws)!
     expect(res.rowCount).toBe(1 + 10)
-    const rows = Array.from({ length: 5 }, (_, i) => [res.getRow(i + 2).getCell('C').value, res.getRow(i + 2).getCell('D').value])
+    const rows = Array.from({ length: 5 }, (_, i) => [res.getRow(i + 2).getCell('D').value, res.getRow(i + 2).getCell('E').value])
     expect(rows).toEqual([
       ['10.0.1.0', 'Network address'],
       ['10.0.1.1', 'AWS VPC router'],
@@ -168,11 +168,35 @@ describe('Excel export', () => {
     expect(sum.getCell('B3').value).toBeTruthy()
   })
 
+  it('custom names appear next to the generated name in Excel, CSV and survive JSON', async () => {
+    const d = design('10.0.0.0/16', ['10.0.1.0/24', '10.0.2.0/24'], 'aws')
+    d.allocations[0] = { ...d.allocations[0], name: 'subnet-1-1-1', customName: 'dev-web-01', az: 'us-east-1a' }
+    const wb = await load(await buildXlsx(d))
+    const al = wb.getWorksheet(SHEET_NAMES.allocation)!
+    expect(al.getRow(2).getCell('A').value).toBe('subnet-1-1-1')
+    expect(al.getRow(2).getCell('B').value).toBe('dev-web-01')
+    expect(al.getRow(2).getCell('P').value).toBe('us-east-1a')
+    expect(al.getRow(3).getCell('B').value).toBe('') // unset custom name stays empty, generated name is untouched
+    expect(al.getRow(3).getCell('A').value).toBe('S1')
+    const res = wb.getWorksheet(SHEET_NAMES.aws)!
+    expect(res.getRow(2).getCell('A').value).toBe('subnet-1-1-1')
+    expect(res.getRow(2).getCell('B').value).toBe('dev-web-01')
+    // CSV round trip
+    const prev = previewCsvImport(designToCsv(d), { ...d, allocations: [] }, 'append')
+    expect(prev.errorCount).toBe(0)
+    expect(prev.rows[0].alloc).toMatchObject({ name: 'subnet-1-1-1', customName: 'dev-web-01', az: 'us-east-1a' })
+    // JSON round trip, and a formula-looking custom name is guarded in CSV
+    const r = parseDesignJson(designToJson(d))
+    expect(r.ok && r.design.allocations[0].customName).toBe('dev-web-01')
+    d.allocations[1] = { ...d.allocations[1], customName: '=HYPERLINK("x")' }
+    expect(designToCsv(d)).toContain("'=HYPERLINK")
+  })
+
   it('exports invalid, overlapping and fully-allocated designs without throwing', async () => {
     const bad = design('10.0.0.0/24', ['10.0.0.0/25', '10.0.0.0/26', 'junk'])
     const wb = await load(await buildXlsx(bad))
     const al = wb.getWorksheet(SHEET_NAMES.allocation)!
-    expect(Array.from({ length: 3 }, (_, i) => al.getRow(i + 2).getCell('T').value).sort()).toEqual(['Invalid', 'Overlap', 'Overlap'])
+    expect(Array.from({ length: 3 }, (_, i) => al.getRow(i + 2).getCell('U').value).sort()).toEqual(['Invalid', 'Overlap', 'Overlap'])
     const full = design('10.0.0.0/24', ['10.0.0.0/24'])
     const wb2 = await load(await buildXlsx(full))
     expect(String(wb2.getWorksheet(SHEET_NAMES.free)!.getCell('A2').value)).toMatch(/fully allocated/)

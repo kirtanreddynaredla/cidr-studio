@@ -30,7 +30,7 @@ export function TableView() {
   const rows = useMemo(() => {
     const list = [...ev.allocations].sort((a, b) => (a.cidr?.start ?? Infinity) - (b.cidr?.start ?? Infinity) || (a.cidr?.prefix ?? 0) - (b.cidr?.prefix ?? 0))
     if (!search) return list
-    return list.filter((a) => `${a.alloc.name} ${a.alloc.cidr} ${a.alloc.purpose} ${a.alloc.az} ${a.alloc.owner} ${a.alloc.environment} ${a.alloc.tags.join(' ')}`.toLowerCase().includes(search))
+    return list.filter((a) => `${a.alloc.name} ${a.alloc.customName} ${a.alloc.cidr} ${a.alloc.purpose} ${a.alloc.az} ${a.alloc.owner} ${a.alloc.environment} ${a.alloc.tags.join(' ')}`.toLowerCase().includes(search))
   }, [ev, search])
 
   const ROW = 33
@@ -44,7 +44,7 @@ export function TableView() {
 
   const copyTable = async () => {
     const head = ['Name', 'CIDR', 'Start IP', 'End IP', 'Total IPs', aws ? 'AWS assignable' : 'Usable', 'Purpose', 'Environment', 'AZ', 'Owner', 'Status']
-    const lines = rows.map((r) => [r.alloc.name, r.alloc.cidr, r.info?.first ?? '', r.info?.last ?? '', r.info?.total ?? '', r.info ? (aws ? r.info.awsAssignable : r.info.usable) : '', r.alloc.purpose, r.alloc.environment, r.alloc.az, r.alloc.owner, STATUS[r.status].label].join('\t'))
+    const lines = rows.map((r) => [r.alloc.name, r.alloc.customName, r.alloc.cidr, r.info?.first ?? '', r.info?.last ?? '', r.info?.total ?? '', r.info ? (aws ? r.info.awsAssignable : r.info.usable) : '', r.alloc.purpose, r.alloc.environment, r.alloc.az, r.alloc.owner, STATUS[r.status].label].join('\t'))
     notify((await copyText([head.join('\t'), ...lines].join('\n'))) ? 'success' : 'error', `Copied ${rows.length} rows (tab-separated, paste into Excel)`)
   }
 
@@ -92,8 +92,8 @@ export function TableView() {
                   onClick={() => select({ type: 'alloc', id: r.alloc.id })}
                   onContextMenu={(e) => { e.preventDefault(); const t = { type: 'alloc', id: r.alloc.id } as const; select(t); openMenu(e.clientX, e.clientY, t) }}
                 >
-                  <TableCell onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`Select ${r.alloc.name}`} checked={checked.has(r.alloc.id)} onCheckedChange={(v) => setChecked((c) => { const n = new Set(c); if (v) n.add(r.alloc.id); else n.delete(r.alloc.id); return n })} /></TableCell>
-                  <TableCell className="font-medium"><span className="mr-1.5 inline-block size-2 rounded-sm align-middle" style={{ background: allocColor(r.alloc) }} />{r.alloc.name || <em className="text-muted-foreground">unnamed</em>}</TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`Select ${r.alloc.customName.trim() || r.alloc.name}`} checked={checked.has(r.alloc.id)} onCheckedChange={(v) => setChecked((c) => { const n = new Set(c); if (v) n.add(r.alloc.id); else n.delete(r.alloc.id); return n })} /></TableCell>
+                  <TableCell className="font-medium"><span className="mr-1.5 inline-block size-2 rounded-sm align-middle" style={{ background: allocColor(r.alloc) }} />{r.alloc.customName.trim() ? <>{r.alloc.customName}<span className="ml-1.5 font-normal text-muted-foreground">{r.alloc.name}</span></> : r.alloc.name || <em className="text-muted-foreground">unnamed</em>}</TableCell>
                   <TableCell><Mono>{r.alloc.cidr}</Mono></TableCell>
                   <TableCell><Mono className="text-muted-foreground">{r.info ? `${r.info.first} – ${r.info.last}` : '—'}</Mono></TableCell>
                   <TableCell className="text-right tabular-nums">{r.info ? fmtInt(r.info.total) : '—'}</TableCell>

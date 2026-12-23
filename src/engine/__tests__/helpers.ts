@@ -11,7 +11,7 @@ export function design(parent: string, allocs: string[] = [], mode: 'standard' |
   const d = emptyDesign(mode)
   d.parents = [parent]
   d.allocations = allocs.map((cidr, i) => ({
-    id: `t${i}`, name: `S${i}`, cidr, purpose: '', environment: 'Other', az: mode === 'aws' ? 'AZ-A' : '', description: '', owner: '', tags: [], notes: '', color: '', routing: 'unspecified', hostsInUse: null,
+    id: `t${i}`, name: `S${i}`, customName: '', cidr, purpose: '', environment: 'Other', az: mode === 'aws' ? 'AZ-A' : '', description: '', owner: '', tags: [], notes: '', color: '', routing: 'unspecified', hostsInUse: null,
   }))
   return d
 }

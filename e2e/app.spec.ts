@@ -301,3 +301,73 @@ test('large designs stay responsive: 4,096 subnets in every view', async ({ page
   expect(Date.now() - t0).toBeLessThan(15000)
   // 5,000 subnets would exceed the limit: the dialog refuses
 })
+
+test('AWS custom name + AZ appear next to the generated name in the table, Excel and the SVG/PNG/PDF diagram', async ({ page }) => {
+  await page.getByTestId('nav-aws').click()
+  await page.getByTestId('example-aws-3tier').click()
+  await page.getByTestId('view-table').click()
+  await page.getByTestId('row-10.0.4.0/24').click()
+  const generated = await page.getByTestId('field-name').inputValue()
+  expect(generated).not.toBe('')
+  await page.getByTestId('field-custom-name').fill('dev-web-01')
+  await page.getByTestId('field-custom-name').press('Enter')
+  await page.getByTestId('field-az').fill('us-east-1a')
+  await page.getByTestId('field-az').press('Enter')
+  // generated name is retained; custom name shown alongside it
+  await expect(page.getByTestId('field-name')).toHaveValue(generated)
+  await expect(page.getByTestId('prop-title')).toHaveText('dev-web-01')
+  await expect(page.getByTestId('prop-generated-name')).toContainText(generated)
+  const row = page.getByTestId('row-10.0.4.0/24')
+  await expect(row).toContainText('dev-web-01')
+  await expect(row).toContainText(generated)
+
+  // Excel
+  const [xl] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Control+e')])
+  const wb = new ExcelJS.Workbook()
+  await wb.xlsx.readFile((await xl.path())!)
+  const al = wb.getWorksheet('Subnet Allocation')!
+  expect(al.getRow(1).getCell('A').value).toBe('Subnet Name')
+  expect(al.getRow(1).getCell('B').value).toBe('Custom Name')
+  let found = false
+  al.eachRow((r) => {
+    if (r.getCell('C').value === '10.0.4.0/24') {
+      found = true
+      expect(r.getCell('A').value).toBe(generated)
+      expect(r.getCell('B').value).toBe('dev-web-01')
+      expect(r.getCell('P').value).toBe('us-east-1a')
+    }
+  })
+  expect(found).toBe(true)
+
+  // Diagram
+  await page.getByTestId('nav-io').click()
+  await expect(page.getByTestId('diagram-preview')).toBeVisible()
+  const [svgDl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-svg').click()])
+  expect(svgDl.suggestedFilename()).toMatch(/-diagram\.svg$/)
+  const svg = fs.readFileSync((await svgDl.path())!, 'utf8')
+  for (const t of ['dev-web-01', generated, '10.0.4.0/24', 'us-east-1a']) expect(svg).toContain(t)
+  // the SVG must parse as real XML in a real browser
+  const parsed = await page.evaluate((s) => {
+    const doc = new DOMParser().parseFromString(s, 'image/svg+xml')
+    return { errors: doc.getElementsByTagName('parsererror').length, subnets: doc.querySelectorAll('[data-subnet]').length }
+  }, svg)
+  expect(parsed.errors).toBe(0)
+  expect(parsed.subnets).toBe(7)
+
+  const [pngDl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-png').click()])
+  const png = fs.readFileSync((await pngDl.path())!)
+  expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  const w = png.readUInt32BE(16)
+  const h = png.readUInt32BE(20)
+  expect(w).toBeGreaterThan(1000)
+  expect(h).toBeGreaterThan(500)
+  // not a blank canvas: far more than a few hundred bytes of compressed pixel data
+  expect(png.length).toBeGreaterThan(15000)
+
+  const [pdfDl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-pdf').click()])
+  const pdf = fs.readFileSync((await pdfDl.path())!)
+  expect(pdf.subarray(0, 8).toString('latin1')).toBe('%PDF-1.4')
+  expect(pdf.subarray(-6).toString('latin1')).toContain('%%EOF')
+  expect(pdf.toString('latin1')).toContain('/Subtype /Image')
+  expect(pdf.length).toBeGreaterThan(15000)
+})

@@ -20,7 +20,10 @@ export type Routing = 'unspecified' | 'public' | 'private'
 
 export interface Allocation {
   id: string
+  /** Generated identifier-style name (e.g. subnet-1-1-1). Kept as is; splitting appends -1, -2, … to it. */
   name: string
+  /** Optional human-chosen name (e.g. dev-web-01). Shown alongside `name`, never replaces it. */
+  customName: string
   /** Kept as text so imported invalid CIDRs can be shown, flagged and fixed rather than lost. */
   cidr: string
   purpose: string
@@ -58,6 +61,11 @@ export const MAX_AWS_PARENTS = 5
 
 export const DEFAULT_AZS = ['AZ-A', 'AZ-B', 'AZ-C']
 
+/** Name to show first: the custom name when set, otherwise the generated name. */
+export function displayName(a: Pick<Allocation, 'name' | 'customName' | 'cidr'>): string {
+  return a.customName.trim() || a.name.trim() || a.cidr
+}
+
 export function newId(): string {
   return `a_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`
 }
@@ -66,6 +74,7 @@ export function blankAllocation(partial: Partial<Allocation> & { cidr: string })
   const alloc: Allocation = {
     id: newId(),
     name: '',
+    customName: '',
     purpose: '',
     environment: 'Other',
     az: '',

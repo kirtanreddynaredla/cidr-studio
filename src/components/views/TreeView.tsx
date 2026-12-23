@@ -34,7 +34,7 @@ export function TreeView({ compact = false }: { compact?: boolean }) {
     if (!search) return true
     if (n.kind === 'allocation') {
       const a = byId.get(n.allocId!)
-      return !!a && `${a.alloc.name} ${a.alloc.cidr} ${a.alloc.purpose} ${a.alloc.az} ${a.alloc.owner} ${a.alloc.tags.join(' ')}`.toLowerCase().includes(search)
+      return !!a && `${a.alloc.name} ${a.alloc.customName} ${a.alloc.cidr} ${a.alloc.purpose} ${a.alloc.az} ${a.alloc.owner} ${a.alloc.tags.join(' ')}`.toLowerCase().includes(search)
     }
     if (n.kind === 'free') return n.key.includes(search)
     return n.children.some(hit)
@@ -102,7 +102,7 @@ export function TreeView({ compact = false }: { compact?: boolean }) {
           <Network className="size-3.5 shrink-0 text-muted-foreground" />
         )}
         <Mono className={cn('shrink-0', n.kind === 'free' && 'text-muted-foreground')}>{n.key}</Mono>
-        {n.kind === 'allocation' ? <span className="truncate font-medium">{a?.alloc.name}</span> : n.kind === 'free' ? <span className="text-xs text-muted-foreground">free</span> : null}
+        {n.kind === 'allocation' ? <span className="truncate font-medium">{a?.alloc.customName.trim() ? <>{a.alloc.customName}<span className="ml-1.5 font-normal text-muted-foreground">{a.alloc.name}</span></> : a?.alloc.name}</span> : n.kind === 'free' ? <span className="text-xs text-muted-foreground">free</span> : null}
         {!compact ? (
           <span className="ml-auto flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
             {a?.alloc.purpose ? <span className="hidden sm:inline">{a.alloc.purpose}</span> : null}

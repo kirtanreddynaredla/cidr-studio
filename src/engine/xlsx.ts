@@ -100,6 +100,7 @@ export async function buildWorkbook(input: Evaluation | import('./model').Design
   const ws2 = wb.addWorksheet(SHEET_NAMES.allocation)
   table(ws2, [
     { header: 'Subnet Name', key: 'name', width: 24 },
+    { header: 'Custom Name', key: 'customName', width: 24 },
     { header: 'CIDR', key: 'cidr', width: 18 },
     { header: 'Network Address', key: 'network', width: 16 },
     { header: 'Subnet Mask', key: 'mask', width: 16 },
@@ -126,6 +127,7 @@ export async function buildWorkbook(input: Evaluation | import('./model').Design
     const i = a.info
     ws2.addRow({
       name: a.alloc.name,
+      customName: a.alloc.customName,
       cidr: a.alloc.cidr,
       network: i?.network ?? '',
       mask: i?.mask ?? '',
@@ -148,16 +150,16 @@ export async function buildWorkbook(input: Evaluation | import('./model').Design
     })
   }
   const last2 = Math.max(2, ws2.rowCount)
-  ws2.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 20 } }
+  ws2.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 21 } }
   ws2.addConditionalFormatting({
-    ref: `T2:T${last2}`,
+    ref: `U2:U${last2}`,
     rules: [
-      { type: 'expression', formulae: ['$T2<>"OK"'], priority: 1, style: { font: { bold: true, color: { argb: 'FF9C0006' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFC7CE' } } } },
+      { type: 'expression', formulae: ['$U2<>"OK"'], priority: 1, style: { font: { bold: true, color: { argb: 'FF9C0006' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFC7CE' } } } },
       { type: 'cellIs', operator: 'equal', formulae: ['"OK"'], priority: 2, style: { font: { color: { argb: 'FF006100' } }, fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFC6EFCE' } } } },
     ],
   })
   ws2.addConditionalFormatting({
-    ref: `I2:I${last2}`,
+    ref: `J2:J${last2}`,
     rules: [{ type: 'colorScale', priority: 3, cfvo: [{ type: 'min' }, { type: 'max' }], color: [{ argb: 'FFFFFFFF' }, { argb: 'FF8FB4E3' }] }],
   })
 
@@ -210,6 +212,7 @@ export async function buildWorkbook(input: Evaluation | import('./model').Design
   if (aws) {
     table(ws5, [
       { header: 'Subnet', key: 'subnet', width: 24 },
+      { header: 'Custom Name', key: 'customName', width: 24 },
       { header: 'CIDR', key: 'cidr', width: 18 },
       { header: 'Reserved IP', key: 'ip', width: 16 },
       { header: 'Reservation Label', key: 'label', width: 28 },
@@ -217,10 +220,10 @@ export async function buildWorkbook(input: Evaluation | import('./model').Design
     ])
     for (const a of sorted) {
       if (!a.cidr) continue
-      for (const r of awsReservedAddresses(a.cidr)) ws5.addRow({ subnet: a.alloc.name, cidr: a.alloc.cidr, ip: r.ip, label: r.label, reason: r.reason })
+      for (const r of awsReservedAddresses(a.cidr)) ws5.addRow({ subnet: a.alloc.name, customName: a.alloc.customName, cidr: a.alloc.cidr, ip: r.ip, label: r.label, reason: r.reason })
     }
     if (ws5.rowCount === 1) ws5.addRow({ subnet: 'No valid subnets to list' })
-    ws5.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 5 } }
+    ws5.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: 6 } }
   } else {
     ws5.columns = [{ width: 100 }]
     ws5.getCell('A1').value = 'Not applicable in Standard mode'

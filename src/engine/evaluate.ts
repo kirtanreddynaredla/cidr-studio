@@ -253,6 +253,22 @@ export function evaluate(design: Design): Evaluation {
     }
   }
 
+  const customNames = new Map<string, AllocEval[]>()
+  for (const a of allocations) {
+    const key = a.alloc.customName.trim().toLowerCase()
+    if (key) customNames.set(key, [...(customNames.get(key) ?? []), a])
+  }
+  for (const group of customNames.values()) {
+    if (group.length > 1) {
+      issues.push({
+        severity: 'warning',
+        category: 'warning',
+        message: `Custom name "${group[0].alloc.customName}" is used by ${group.length} allocations`,
+        allocIds: group.map((g) => g.alloc.id),
+      })
+    }
+  }
+
   // overlaps among all syntactically valid allocations
   const valid = allocations.filter((a) => a.cidr).sort((x, y) => compareCidr(x.cidr!, y.cidr!))
   const overlapping = new Set<string>()

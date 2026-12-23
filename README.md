@@ -35,6 +35,20 @@ Frozen header rows, filters, number formats, column widths and conditional forma
 written as text, never evaluated. CSV exports prefix cells that start with `= + - @` with `'` to defuse spreadsheet
 formula injection (and strip it again on import).
 
+### Subnet names and the design diagram
+
+Every subnet has a generated **name** (`subnet-1`, and `subnet-1-1`, `subnet-1-2` when it is split) that is never
+replaced, and an optional **custom name** (for example `dev-web-01`) set in the subnet's properties next to its
+Availability Zone. Both appear in the table, tree, map tooltip, CSV (`Name`, `CustomName`), JSON, the Excel
+*Subnet Allocation* and *AWS Reserved Addresses* sheets (columns *Subnet Name* and *Custom Name*), and the Terraform
+`Name` tag (custom name when set; the generated name is kept as a `PlanName` tag). Splitting a subnet does not copy
+its custom name to the children. A custom name used twice raises a warning.
+
+Import / Export can download the finished design as **SVG** (vector), **PNG** or **PDF**: a diagram with the VPC and
+its CIDR blocks, an address-space strip, and subnets grouped into Availability Zone lanes (custom name, generated
+name, CIDR, assignable IPs, declared routing, problems). PNG and PDF are rasterised locally on a canvas (up to 2×;
+very large designs are refused with a hint to use SVG), so PDF text is not selectable.
+
 ## Getting started
 
 ```bash

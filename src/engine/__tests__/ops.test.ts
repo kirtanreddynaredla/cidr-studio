@@ -216,3 +216,21 @@ describe('analysis', () => {
     expect(recommendations(bad)[0].text).toMatch(/1 overlap/)
   })
 })
+
+describe('custom names', () => {
+  it('splitting keeps the generated -1/-2 naming and does not copy the custom name to the children', () => {
+    let d = design('10.0.0.0/16', ['10.0.0.0/24'], 'aws')
+    d.allocations[0] = { ...d.allocations[0], name: 'subnet-1', customName: 'dev-web-01' }
+    const r = splitBlock(d, c('10.0.0.0/24'), 25)
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.design.allocations.map((a) => [a.name, a.customName])).toEqual([['subnet-1-1', ''], ['subnet-1-2', '']])
+  })
+  it('flags a custom name used twice (case-insensitive) but not an unset one', () => {
+    const d = design('10.0.0.0/16', ['10.0.0.0/24', '10.0.1.0/24', '10.0.2.0/24'], 'aws')
+    d.allocations[0].customName = 'Dev-Web'
+    d.allocations[1].customName = 'dev-web'
+    const ev = evaluate(d)
+    expect(ev.issues.filter((i) => i.message.includes('Custom name'))).toHaveLength(1)
+  })
+})
